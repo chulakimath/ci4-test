@@ -32,6 +32,30 @@ class Submanager extends BaseController
         ]);
     }
 
+    public function dashboard()
+    {
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to('/');
+        }
+
+        // Only allow SUBMANAGER role
+        if (session()->get('role_id') != SUBMANAGER) {
+            return redirect()->to('/');
+        }
+
+        $visitorModel = new Hospitalvisitors();
+        $appointmentModel = new AppointmentModel();
+
+        $data = [
+            'totalVisitors'         => $visitorModel->countAllResults(),
+            'totalAppointments'     => $appointmentModel->countAllResults(),
+            'scheduledAppointments' => $appointmentModel->where('status', 1)->countAllResults(),
+            'completedAppointments' => $appointmentModel->where('status', 2)->countAllResults(),
+        ];
+
+        return view("SubManager/dashboard", $data);
+    }
+
     /**
      * Get doctors belonging to a specific department (AJAX GET)
      */

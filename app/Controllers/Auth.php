@@ -18,11 +18,11 @@ class Auth extends ResourceController
             // return redirect()->to('admin');
             $role = session()->get('role_id');
             if ($role == ADMIN) {
-                return redirect()->to('admin');
+                return redirect()->to('admin_dashboard');
             } else if ($role == DOCTOR) {
-                return redirect()->to('manager');
+                return redirect()->to('manager_dashboard');
             } else if ($role == SUBMANAGER) {
-                return redirect()->to('submanager');
+                return redirect()->to('submanager_dashboard');
             } else if ($role == STAFF) {
                 return redirect()->to('staff');
             } else if ($role == OPERATOR) {
@@ -36,16 +36,15 @@ class Auth extends ResourceController
     {
         $this->format = 'json';
 
-        $email = $this->request->getPost('email');
+        $username = $this->request->getPost('username');
         $password = $this->request->getPost('password');
 
         $validation = Services::validation();
         $rules = [
-            'email' => [
-                'rules'  => 'required|valid_email',
+            'username' => [
+                'rules'  => 'required',
                 'errors' => [
-                    'required' => 'Email address is required.',
-                    'valid_email' => 'Please enter a valid email address.'
+                    'required' => 'Username is required.'
                 ]
             ],
             'password' => [
@@ -63,12 +62,12 @@ class Auth extends ResourceController
             ]);
         }
 
-        $user = $this->model->where('email', $email)->first();
+        $user = $this->model->where('email', $username)->first();
 
         if (!$user || !password_verify($password, $user['password'])) {
             return $this->respond([
                 'status'  => 'error',
-                'message' => 'Invalid email or password.'
+                'message' => 'Invalid username or password.'
             ]);
         }
 

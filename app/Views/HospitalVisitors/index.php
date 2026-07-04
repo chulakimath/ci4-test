@@ -10,22 +10,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
     <style>
         body {
-            background-color: #f3f4f6;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f6f9ff;
+            font-family: "Open Sans", sans-serif;
         }
 
         .main-card {
             border: none;
             border-radius: 12px;
             background-color: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-shadow: 0px 0 30px rgba(1, 41, 112, 0.08);
             margin-bottom: 24px;
-        }
-
-        .card-header {
-            border-top-left-radius: 12px !important;
-            border-top-right-radius: 12px !important;
-            font-weight: 600;
         }
 
         .visitor-thumbnail {
@@ -45,21 +39,6 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
-        .form-label {
-            font-weight: 500;
-            color: #374151;
-            font-size: 0.875rem;
-        }
-
-        .btn {
-            border-radius: 8px;
-            font-weight: 500;
-        }
-
-        .btn-group .btn {
-            border-radius: 6px;
-        }
-
         .table {
             vertical-align: middle;
         }
@@ -69,129 +48,176 @@
             background-color: #f8fafc;
             color: #475569;
         }
+
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+        }
     </style>
 </head>
 
 <body>
-    <!-- Navigation Bar -->
-    <?= $this->include('Layout/navbar') ?>
+    <!-- Navigation Bar & Sidebar -->
+    <?= $this->include('Layout/admin_header') ?>
+    <?= $this->include('Layout/admin_sidebar') ?>
 
-    <div class="container my-4">
-        <div class="row">
-            <!-- Top Column: Registration Form -->
-            <div class="col-12">
-                <div class="card main-card">
-                    <div class="card-header bg-primary text-white py-3">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-person-badge-fill me-2 fs-5"></i>
-                            <h5 class="card-title mb-0">Hospital Visitor Registration Form</h5>
-                        </div>
+    <main id="main" class="main">
+        <div class="container my-4">
+            <!-- Header Row -->
+            <div class="row mb-4 align-items-center">
+                <div class="col d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0 fw-bold text-dark" style="color: #012970 !important;">Hospital Visitors</h2>
+                        <p class="text-muted mb-0">Register and manage hospital patients / visitors</p>
                     </div>
-                    <div class="card-body p-4">
-                        <div id="createAlertContainer" class="alert d-none" role="alert"></div>
-
-                        <form id="createVisitorForm" enctype="multipart/form-data" novalidate>
-                            <div class="row g-3">
-                                <!-- Personal Info -->
-                                <div class="col-md-3">
-                                    <label for="visitor_name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="visitor_name" name="visitor_name" placeholder="John Doe" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label for="visitor_mobile" class="form-label">Mobile Number <span class="text-danger">*</span></label>
-                                    <input type="tel" class="form-control" id="visitor_mobile" name="visitor_mobile" placeholder="e.g. 9876543210" required>
-                                </div>
-                                <div class="col-md-2">
-                                    <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control" id="age" name="age" min="1" max="120" placeholder="Age" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="email" class="form-label">Email Address (Optional)</label>
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="john.doe@example.com">
-                                </div>
-
-                                <!-- Address Info -->
-                                <div class="col-md-4">
-                                    <label for="pincode" class="form-label">
-                                        Pincode <span class="text-danger">*</span>
-                                        <span class="spinner-border spinner-border-sm text-primary d-none ms-1" id="pincode_loader" role="status"></span>
-                                        <span class="text-danger ms-2 d-none" id="pincode_error" style="font-size: 0.75rem;">Invalid Pincode</span>
-                                    </label>
-                                    <input type="text" class="form-control" id="pincode" name="pincode" placeholder="Pincode" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="address" class="form-label">Street Address <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="address" name="address" placeholder="123 Hospital St" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="place" class="form-label">Place/Locality <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="place" name="place" placeholder="Near Main Gate" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="city" class="form-label">City <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="city" name="city" placeholder="City" required>
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label for="state" class="form-label">State <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="state" name="state" placeholder="State" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="country" class="form-label">Country <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="country" name="country" placeholder="Country" required>
-                                </div>
-
-
-                                <!-- Photo Upload -->
-                                <div class="col-md-12">
-                                    <label for="visitor_image" class="form-label">Visitor Photo <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" id="visitor_image" name="visitor_image" accept="image/*" required>
-                                    <div class="form-text">Supported formats: JPG, JPEG, PNG. Max size 2MB.</div>
-                                </div>
-
-                                <!-- Submit Button -->
-                                <div class="col-12 text-end mt-4">
-                                    <button type="reset" class="btn btn-light px-4 me-2">Reset</button>
-                                    <button type="submit" id="createSubmitBtn" class="btn btn-primary px-5">
-                                        <i class="bi bi-check-circle me-1"></i> Register Visitor
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+                    <button type="button" class="btn btn-primary rounded-3 px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#createVisitorModal">
+                        <i class="bi bi-person-plus-fill me-2"></i>Register Visitor
+                    </button>
                 </div>
             </div>
 
-            <!-- Bottom Column: Data Table -->
-            <div class="col-12">
-                <div class="card main-card">
-                    <div class="card-header bg-secondary text-white py-3">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-table me-2 fs-5"></i>
-                            <h5 class="card-title mb-0">Registered Hospital Visitors</h5>
+            <div class="row">
+                <!-- Visitors List (DataTable) -->
+                <div class="col-12">
+                    <div class="card main-card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-table me-2 fs-5 text-secondary"></i>
+                                <h5 class="card-title mb-0 fw-bold text-secondary">Registered Hospital Visitors</h5>
+                            </div>
                         </div>
-                    </div>
-                    <div class="card-body p-4">
-                        <div id="generalAlertContainer" class="alert d-none" role="alert"></div>
-
-                        <div class="table-responsive">
-                            <table id="visitorsTable" class="table table-hover table-bordered w-100">
-                                <thead>
-                                    <tr>
-                                        <th>MR Number</th>
-                                        <th>Visitor Name</th>
-                                        <th>Mobile Number</th>
-                                        <th class="text-center" style="width: 100px;">Photo</th>
-                                        <th class="text-center" style="width: 150px;">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- Populated dynamically via AJAX -->
-                                </tbody>
-                            </table>
+                        <div class="card-body p-4">
+                            <div class="table-responsive">
+                                <table id="visitorsTable" class="table table-hover table-bordered w-100" style="font-size: 0.95rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>MR Number</th>
+                                            <th>Visitor Name</th>
+                                            <th>Mobile Number</th>
+                                            <th class="text-center" style="width: 100px;">Photo</th>
+                                            <th class="text-center" style="width: 150px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated dynamically via AJAX -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Register Visitor -->
+    <div class="modal fade" id="createVisitorModal" tabindex="-1" aria-labelledby="createVisitorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="createVisitorModalLabel">
+                        <i class="bi bi-person-badge-fill me-2"></i>Hospital Visitor Registration Form
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="createVisitorForm" enctype="multipart/form-data" novalidate>
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <!-- Personal Info -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="visitor_name" name="visitor_name" placeholder="John Doe" required>
+                                    <label for="visitor_name">Full Name *</label>
+                                    <div class="invalid-feedback">Please enter full name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control rounded-3" id="visitor_mobile" name="visitor_mobile" placeholder="Mobile Number" required>
+                                    <label for="visitor_mobile">Mobile Number *</label>
+                                    <div class="invalid-feedback">Please enter a valid mobile number.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control rounded-3" id="age" name="age" min="1" max="120" placeholder="Age" required>
+                                    <label for="age">Age *</label>
+                                    <div class="invalid-feedback">Please enter age (1-120).</div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control rounded-3" id="email" name="email" placeholder="Email Address">
+                                    <label for="email">Email Address (Optional)</label>
+                                </div>
+                            </div>
+
+                            <!-- Address Info -->
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="pincode" name="pincode" placeholder="Pincode" required>
+                                    <label for="pincode">Pincode *</label>
+                                    <div class="invalid-feedback">Please enter pincode.</div>
+                                </div>
+                                <div class="mt-1">
+                                    <span class="spinner-border spinner-border-sm text-primary d-none" id="pincode_loader" role="status"></span>
+                                    <span class="text-danger d-none fw-bold small" id="pincode_error"><i class="bi bi-exclamation-triangle-fill"></i> Invalid Pincode</span>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="address" name="address" placeholder="Street Address" required>
+                                    <label for="address">Street Address *</label>
+                                    <div class="invalid-feedback">Please enter address.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="place" name="place" placeholder="Place/Locality" required>
+                                    <label for="place">Place/Locality *</label>
+                                    <div class="invalid-feedback">Please enter place.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="city" name="city" placeholder="City" required>
+                                    <label for="city">City *</label>
+                                    <div class="invalid-feedback">Please enter city.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="state" name="state" placeholder="State" required>
+                                    <label for="state">State *</label>
+                                    <div class="invalid-feedback">Please enter state.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="country" name="country" placeholder="Country" required>
+                                    <label for="country">Country *</label>
+                                    <div class="invalid-feedback">Please enter country.</div>
+                                </div>
+                            </div>
+
+                            <!-- Photo Upload -->
+                            <div class="col-md-12">
+                                <div class="form-floating">
+                                    <input type="file" class="form-control rounded-3" id="visitor_image" name="visitor_image" accept="image/*" required style="padding-top: 1.625rem;">
+                                    <label for="visitor_image">Visitor Photo *</label>
+                                    <div class="invalid-feedback">Please upload a photo.</div>
+                                </div>
+                                <div class="form-text">Supported formats: JPG, JPEG, PNG. Max size 2MB.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="createSubmitBtn" class="btn btn-primary rounded-3 px-4">
+                            <i class="bi bi-check-circle me-1"></i> Register Visitor
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -199,20 +225,20 @@
     <!-- Modal: View Visitor Details -->
     <div class="modal fade" id="viewVisitorModal" tabindex="-1" aria-labelledby="viewVisitorModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="viewVisitorModalLabel">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-info" id="viewVisitorModalLabel">
                         <i class="bi bi-info-circle-fill me-2"></i> Visitor Detailed Profile
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <div class="row align-items-center mb-4">
+                    <div class="row align-items-center mb-4 bg-light p-3 rounded-4 border mx-0">
                         <div class="col-md-3 text-center mb-3 mb-md-0">
                             <img id="view_photo" src="" alt="Visitor Photo" class="visitor-preview-lg">
                         </div>
                         <div class="col-md-9">
-                            <h4 id="view_name" class="text-primary mb-1"></h4>
+                            <h4 id="view_name" class="text-primary mb-1 fw-bold"></h4>
                             <p class="text-muted mb-2">
                                 <span class="badge bg-secondary fs-6" id="view_mr_number"></span>
                             </p>
@@ -227,10 +253,10 @@
                         </div>
                     </div>
 
-                    <div class="card mb-3 border-light-subtle">
-                        <div class="card-header bg-light"><strong>Contact & General Info</strong></div>
-                        <div class="card-body">
-                            <div class="row g-2">
+                    <div class="card border-light-subtle shadow-none mb-0">
+                        <div class="card-header bg-light border-0"><strong>Contact & General Info</strong></div>
+                        <div class="card-body pt-3" style="font-size: 0.95rem;">
+                            <div class="row g-3">
                                 <div class="col-md-6"><strong>Email Address:</strong> <span id="view_email"></span></div>
                                 <div class="col-md-6"><strong>Pincode:</strong> <span id="view_pincode"></span></div>
                                 <div class="col-12"><strong>Full Address:</strong> <span id="view_address"></span></div>
@@ -241,8 +267,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Profile</button>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Close Profile</button>
                 </div>
             </div>
         </div>
@@ -251,119 +277,136 @@
     <!-- Modal: Edit Visitor Details -->
     <div class="modal fade" id="editVisitorModal" tabindex="-1" aria-labelledby="editVisitorModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-warning">
-                    <h5 class="modal-title" id="editVisitorModalLabel">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-warning" id="editVisitorModalLabel">
                         <i class="bi bi-pencil-square me-2"></i> Edit Visitor Profile
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="editVisitorForm" enctype="multipart/form-data" novalidate>
                     <div class="modal-body p-4">
-                        <div id="editAlertContainer" class="alert d-none" role="alert"></div>
                         <input type="hidden" id="edit_id" name="id">
 
-                        <div class="row g-3">
-                            <div class="col-md-12 mb-2 d-flex align-items-center">
-                                <div class="me-3">
-                                    <img id="edit_current_photo" src="" alt="Current Photo" class="visitor-thumbnail" style="width:65px; height:65px;">
-                                </div>
+                        <div class="row g-3 mb-4 bg-light p-3 rounded-4 border mx-0">
+                            <div class="col-md-2 text-center">
+                                <img id="edit_current_photo" src="" alt="Current Photo" class="visitor-thumbnail" style="width:65px; height:65px; object-fit: cover; border-radius: 8px;">
+                            </div>
+                            <div class="col-md-10 d-flex flex-column justify-content-center">
+                                <label class="form-label mb-1">Current MR Number</label>
                                 <div>
-                                    <label class="form-label d-block mb-1">Current MR Number</label>
                                     <span class="badge bg-secondary fs-6" id="edit_mr_number"></span>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_visitor_name" name="visitor_name" placeholder="Name" required>
+                                    <label for="edit_visitor_name">Full Name *</label>
+                                    <div class="invalid-feedback">Please enter full name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control rounded-3" id="edit_visitor_mobile" name="visitor_mobile" placeholder="Mobile" required>
+                                    <label for="edit_visitor_mobile">Mobile Number *</label>
+                                    <div class="invalid-feedback">Please enter mobile.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control rounded-3" id="edit_age" name="age" placeholder="Age" required>
+                                    <label for="edit_age">Age *</label>
+                                    <div class="invalid-feedback">Please enter age.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control rounded-3" id="edit_email" name="email" placeholder="Email">
+                                    <label for="edit_email">Email Address (Optional)</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="file" class="form-control rounded-3" id="edit_visitor_image" name="visitor_image" accept="image/*" style="padding-top: 1.625rem;">
+                                    <label for="edit_visitor_image">Update Photo (Optional)</label>
+                                </div>
+                            </div>
 
                             <div class="col-md-4">
-                                <label for="edit_visitor_name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_visitor_name" name="visitor_name" required>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_pincode" name="pincode" placeholder="Pincode" required>
+                                    <label for="edit_pincode">Pincode *</label>
+                                    <div class="invalid-feedback">Please enter pincode.</div>
+                                </div>
+                                <div class="mt-1">
+                                    <span class="spinner-border spinner-border-sm text-primary d-none" id="edit_pincode_loader" role="status"></span>
+                                    <span class="text-danger d-none fw-bold small" id="edit_pincode_error"><i class="bi bi-exclamation-triangle-fill"></i> Invalid Pincode</span>
+                                </div>
                             </div>
-                            <div class="col-md-4">
-                                <label for="edit_visitor_mobile" class="form-label">Mobile Number <span class="text-danger">*</span></label>
-                                <input type="tel" class="form-control" id="edit_visitor_mobile" name="visitor_mobile" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="edit_age" class="form-label">Age <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" id="edit_age" name="age" required>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="edit_email" class="form-label">Email Address (Optional)</label>
-                                <input type="email" class="form-control" id="edit_email" name="email">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="edit_visitor_image" class="form-label">Update Photo (Optional)</label>
-                                <input type="file" class="form-control" id="edit_visitor_image" name="visitor_image" accept="image/*">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="edit_pincode" class="form-label">
-                                    Pincode <span class="text-danger">*</span>
-                                    <span class="spinner-border spinner-border-sm text-primary d-none ms-1" id="edit_pincode_loader" role="status"></span>
-                                    <span class="text-danger ms-2 d-none" id="edit_pincode_error" style="font-size: 0.75rem;">Invalid Pincode</span>
-                                </label>
-                                <input type="text" class="form-control" id="edit_pincode" name="pincode" required>
+                            <div class="col-md-8">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_address" name="address" placeholder="Address" required>
+                                    <label for="edit_address">Street Address *</label>
+                                    <div class="invalid-feedback">Please enter address.</div>
+                                </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="edit_address" class="form-label">Street Address <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_address" name="address" required>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_place" name="place" placeholder="Place" required>
+                                    <label for="edit_place">Place/Locality *</label>
+                                    <div class="invalid-feedback">Please enter place.</div>
+                                </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="edit_place" class="form-label">Place/Locality <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_place" name="place" required>
-                            </div>
-
-                            <div class="col-md-3">
-                                <label for="edit_city" class="form-label">City <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_city" name="city" required>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="edit_state" class="form-label">State <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_state" name="state" required>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_city" name="city" placeholder="City" required>
+                                    <label for="edit_city">City *</label>
+                                    <div class="invalid-feedback">Please enter city.</div>
+                                </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="edit_country" class="form-label">Country <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="edit_country" name="country" required>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_state" name="state" placeholder="State" required>
+                                    <label for="edit_state">State *</label>
+                                    <div class="invalid-feedback">Please enter state.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_country" name="country" placeholder="Country" required>
+                                    <label for="edit_country">Country *</label>
+                                    <div class="invalid-feedback">Please enter country.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" id="editSubmitBtn" class="btn btn-primary">Save Changes</button>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="editSubmitBtn" class="btn btn-primary rounded-3 px-4">Save Changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Modal: Delete Confirmation -->
-    <div class="modal fade" id="deleteVisitorModal" tabindex="-1" aria-labelledby="deleteVisitorModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title" id="deleteVisitorModalLabel">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Delete Action
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-toggle="modal" data-bs-target="#deleteVisitorModal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4 text-center">
-                    <i class="bi bi-trash text-danger" style="font-size: 3rem;"></i>
-                    <p class="mt-3 mb-0 fs-5 fw-semibold">Are you sure you want to delete this visitor record?</p>
-                    <p class="text-muted mt-2" id="delete_visitor_name_text"></p>
-                    <span class="badge bg-secondary fs-6" id="delete_visitor_mr_text"></span>
-                    <input type="hidden" id="delete_id">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" id="deleteConfirmBtn" class="btn btn-danger px-4">Yes, Delete Record</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- Script Operations -->
+    <script src="<?= base_url('assets/js/main.js') ?>"></script>
     <script>
         $(document).ready(function() {
             var baseUrl = '<?= base_url() ?>';
+            
+            // SweetAlert Toast Mixin
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
 
             // Initialize DataTable
             var visitorsTable = $('#visitorsTable').DataTable({
@@ -405,7 +448,7 @@
                                             data-name="${visitor.visitor_name}"
                                             data-mobile="${visitor.visitor_mobile}"
                                             data-age="${visitor.age}"
-                                            data-email="${visitor.email || 'N/A'}"
+                                            data-email="${visitor.email || ''}"
                                             data-address="${visitor.address}"
                                             data-place="${visitor.place}"
                                             data-city="${visitor.city}"
@@ -462,12 +505,36 @@
             // Initial list loading
             loadVisitors();
 
+            // Client-Side Validation for CREATE
+            function validateCreateForm() {
+                var isValid = true;
+                $('#createVisitorForm').find('.is-invalid').removeClass('is-invalid');
+
+                var fields = ['visitor_name', 'visitor_mobile', 'age', 'pincode', 'address', 'place', 'city', 'state', 'country', 'visitor_image'];
+                $.each(fields, function(idx, fieldName) {
+                    var el = $('#' + fieldName);
+                    if ($.trim(el.val()) === '') {
+                        el.addClass('is-invalid');
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    Toast.fire({
+                        icon: 'error',
+                        title: 'Please check required fields.'
+                    });
+                }
+                return isValid;
+            }
+
             // 1. CREATE VISITOR (AJAX WITH FILE UPLOAD)
             $('#createVisitorForm').on('submit', function(e) {
                 e.preventDefault();
 
-                var alertContainer = $('#createAlertContainer');
-                alertContainer.addClass('d-none').removeClass('alert-danger alert-success').html('');
+                if (!validateCreateForm()) {
+                    return;
+                }
 
                 var submitBtn = $('#createSubmitBtn');
                 submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span>Registering...');
@@ -485,28 +552,42 @@
                         submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Register Visitor');
 
                         if (response.status === 'success') {
-                            alertContainer.addClass('alert-success').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Registered!',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
                             $('#createVisitorForm')[0].reset();
+                            $('#createVisitorModal').modal('hide');
                             loadVisitors();
-
-                            // Auto-fade alert
-                            setTimeout(function() {
-                                alertContainer.addClass('d-none');
-                            }, 4000);
                         } else if (response.status === 'validation_error') {
-                            var errorHtml = '<ul class="mb-0 ps-3">';
+                            var errorHtml = '<ul class="text-start mb-0 ps-3">';
                             $.each(response.errors, function(key, val) {
                                 errorHtml += '<li>' + val + '</li>';
                             });
                             errorHtml += '</ul>';
-                            alertContainer.addClass('alert-danger').removeClass('d-none').html(errorHtml);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                html: errorHtml
+                            });
                         } else {
-                            alertContainer.addClass('alert-danger').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
                         }
                     },
                     error: function() {
                         submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Register Visitor');
-                        alertContainer.addClass('alert-danger').removeClass('d-none').text('An error occurred. Please verify form details and file size.');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred. Please verify form details and file size.'
+                        });
                     }
                 });
             });
@@ -520,7 +601,7 @@
                 $('#view_mr_number').text(btn.data('mr'));
                 $('#view_age').text(btn.data('age'));
                 $('#view_mobile').text(btn.data('mobile'));
-                $('#view_email').text(btn.data('email'));
+                $('#view_email').text(btn.data('email') || 'None');
                 $('#view_address').text(btn.data('address'));
                 $('#view_place').text(btn.data('place'));
                 $('#view_city').text(btn.data('city'));
@@ -534,7 +615,7 @@
             $('#visitorsTable').on('click', '.edit-btn', function() {
                 var btn = $(this);
 
-                $('#editAlertContainer').addClass('d-none').html('');
+                $('#editVisitorForm').find('.is-invalid').removeClass('is-invalid');
                 $('#edit_visitor_image').val(''); // Clear file input
 
                 $('#edit_id').val(btn.data('id'));
@@ -554,12 +635,36 @@
                 $('#editVisitorModal').modal('show');
             });
 
+            // Client-Side Validation for EDIT
+            function validateEditForm() {
+                var isValid = true;
+                $('#editVisitorForm').find('.is-invalid').removeClass('is-invalid');
+
+                var fields = ['edit_visitor_name', 'edit_visitor_mobile', 'edit_age', 'edit_pincode', 'edit_address', 'edit_place', 'edit_city', 'edit_state', 'edit_country'];
+                $.each(fields, function(idx, fieldId) {
+                    var el = $('#' + fieldId);
+                    if ($.trim(el.val()) === '') {
+                        el.addClass('is-invalid');
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    Toast.fire({
+                        icon: 'error',
+                        title: 'Please check required fields.'
+                    });
+                }
+                return isValid;
+            }
+
             // 4. UPDATE VISITOR AJAX SUBMISSION
             $('#editVisitorForm').on('submit', function(e) {
                 e.preventDefault();
 
-                var alertContainer = $('#editAlertContainer');
-                alertContainer.addClass('d-none').removeClass('alert-danger alert-success').html('');
+                if (!validateEditForm()) {
+                    return;
+                }
 
                 var submitBtn = $('#editSubmitBtn');
                 submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span>Saving...');
@@ -577,86 +682,99 @@
                         submitBtn.prop('disabled', false).text('Save Changes');
 
                         if (response.status === 'success') {
-                            alertContainer.addClass('alert-success').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Saved!',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
                             loadVisitors();
-
-                            // Close modal after delay
-                            setTimeout(function() {
-                                $('#editVisitorModal').modal('hide');
-                                alertContainer.addClass('d-none');
-                            }, 1500);
+                            $('#editVisitorModal').modal('hide');
                         } else if (response.status === 'validation_error') {
-                            var errorHtml = '<ul class="mb-0 ps-3">';
+                            var errorHtml = '<ul class="text-start mb-0 ps-3">';
                             $.each(response.errors, function(key, val) {
                                 errorHtml += '<li>' + val + '</li>';
                             });
                             errorHtml += '</ul>';
-                            alertContainer.addClass('alert-danger').removeClass('d-none').html(errorHtml);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                html: errorHtml
+                            });
                         } else {
-                            alertContainer.addClass('alert-danger').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
                         }
                     },
                     error: function() {
                         submitBtn.prop('disabled', false).text('Save Changes');
-                        alertContainer.addClass('alert-danger').removeClass('d-none').text('Failed to save changes. Please try again.');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Failed to save changes. Please try again.'
+                        });
                     }
                 });
             });
 
-            // 5. DELETE CLICK EVENT (OPEN MODAL)
+            // 5. DIRECT DELETE ACTION WITH SWEETALERT2 CONFIRMATION
             $('#visitorsTable').on('click', '.delete-btn', function() {
                 var btn = $(this);
                 var id = btn.data('id');
                 var name = btn.data('name');
                 var mr = btn.data('mr');
 
-                $('#delete_id').val(id);
-                $('#delete_visitor_name_text').text('Visitor: ' + name);
-                $('#delete_visitor_mr_text').text(mr);
-
-                $('#deleteVisitorModal').modal('show');
-            });
-
-            // 6. CONFIRM DELETE ACTION
-            $('#deleteConfirmBtn').on('click', function() {
-                var id = $('#delete_id').val();
-                var generalAlert = $('#generalAlertContainer');
-                generalAlert.addClass('d-none').removeClass('alert-danger alert-success').text('');
-
-                var confirmBtn = $(this);
-                confirmBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span>Deleting...');
-
-                $.ajax({
-                    url: '<?= base_url('hosipital_visitors_delete') ?>',
-                    type: 'POST',
-                    data: {
-                        id: id
-                    },
-                    dataType: 'json',
-                    success: function(response) {
-                        confirmBtn.prop('disabled', false).text('Yes, Delete Record');
-                        $('#deleteVisitorModal').modal('hide');
-
-                        if (response.status === 'success') {
-                            generalAlert.addClass('alert-success').removeClass('d-none').text(response.message);
-                            loadVisitors();
-
-                            setTimeout(function() {
-                                generalAlert.addClass('d-none');
-                            }, 4000);
-                        } else {
-                            generalAlert.addClass('alert-danger').removeClass('d-none').text(response.message);
-                        }
-                    },
-                    error: function() {
-                        confirmBtn.prop('disabled', false).text('Yes, Delete Record');
-                        $('#deleteVisitorModal').modal('hide');
-                        generalAlert.addClass('alert-danger').removeClass('d-none').text('Failed to delete visitor. Please try again.');
+                Swal.fire({
+                    title: 'Delete Visitor?',
+                    html: `Are you sure you want to permanently delete the visitor record for <strong>${name}</strong> (MR: ${mr})?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'No, keep it'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '<?= base_url('hosipital_visitors_delete') ?>',
+                            type: 'POST',
+                            data: { id: id },
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.status === 'success') {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Deleted!',
+                                        text: response.message,
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
+                                    loadVisitors();
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: response.message
+                                    });
+                                }
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Failed to delete visitor record. Please try again.'
+                                });
+                            }
+                        });
                     }
                 });
             });
 
-            // 7. AUTO-FILL ADDRESS VIA PINCODE API
+            // 6. AUTO-FILL ADDRESS VIA PINCODE API
             $('#pincode').on('focusout', function() {
                 var pincode = $(this).val().trim();
                 if (pincode.length >= 6) {
@@ -729,6 +847,13 @@
                         }
                     });
                 }
+            });
+
+            // Clear creation form invalid states when modal closes
+            $('#createVisitorModal').on('hidden.bs.modal', function() {
+                $('#createVisitorForm').find('.is-invalid').removeClass('is-invalid');
+                $('#createVisitorForm')[0].reset();
+                $('#pincode_error').addClass('d-none');
             });
         });
     </script>

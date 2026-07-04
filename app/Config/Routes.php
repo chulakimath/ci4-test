@@ -21,10 +21,15 @@ $routes->post("/department_update", "Admin::updateDepartment");
 $routes->post("/department_delete", "Admin::deleteDepartment");
 
 $routes->get("/admin", "Admin::index");
+$routes->get("/admin_dashboard", "Admin::dashboard");
 
 // MANAGER
 $routes->get("/manager", "Manager::index");
+$routes->get("/manager_dashboard", "Manager::dashboard");
+
+// service Desk
 $routes->get("/submanager", "Submanager::index");
+$routes->get("/submanager_dashboard", "Submanager::dashboard");
 
 // Appointments flat routes
 $routes->get("/get_doctors_for_appointment", "Submanager::getDoctorsByDepartment");

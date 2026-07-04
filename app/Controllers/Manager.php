@@ -26,6 +26,28 @@ class Manager extends BaseController
 
         return view("Manager/index");
     }
+    public function dashboard()
+    {
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to('/');
+        }
+
+        if (session()->get('role_id') != DOCTOR) {
+            return redirect()->to('/');
+        }
+
+        $doctorId = session()->get('user_id');
+        $appointmentModel = new AppointmentModel();
+
+        $data = [
+            'totalAppointments'     => $appointmentModel->where('doctor_id', $doctorId)->countAllResults(),
+            'scheduledAppointments' => $appointmentModel->where('doctor_id', $doctorId)->where('status', 1)->countAllResults(),
+            'attendedAppointments'  => $appointmentModel->where('doctor_id', $doctorId)->where('status', 2)->countAllResults(),
+            'cancelledAppointments' => $appointmentModel->where('doctor_id', $doctorId)->where('status', 3)->countAllResults(),
+        ];
+
+        return view("Manager/dashboard", $data);
+    }
 
     /**
      * Fetch list of appointments assigned to this doctor (AJAX GET)
@@ -60,10 +82,15 @@ class Manager extends BaseController
                 hv.state AS visitor_state,
                 hv.country AS visitor_country,
                 hv.pincode AS visitor_pincode,
-                d.name AS department_name
+                d.name AS department_name,
+                pr.symptoms,
+                pr.diagnosis,
+                pr.medications,
+                pr.instructions
             FROM appointments a
             LEFT JOIN hospital_visitors hv ON hv.medical_number = a.medical_number
             LEFT JOIN departments d ON d.id = a.department_id
+            LEFT JOIN prescription pr ON pr.appointment_id = a.id
             WHERE a.doctor_id = ? AND a.status != 0
             ORDER BY a.id DESC
         ";

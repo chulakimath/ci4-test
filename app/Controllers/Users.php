@@ -54,14 +54,12 @@ class Users extends ResourceController
         if (empty($name)) $errors['name'] = 'Name is required.';
 
         if (empty($email)) {
-            $errors['email'] = 'Email is required.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Please enter a valid email address.';
+            $errors['email'] = 'Username is required.';
         } else {
-            // Check if email already exists
+            // Check if username already exists
             $existing = $db->query("SELECT id FROM users WHERE email = ? LIMIT 1", [$email])->getRow();
             if ($existing) {
-                $errors['email'] = 'This email address is already in use.';
+                $errors['email'] = 'This username is already in use.';
             }
         }
 
@@ -143,14 +141,12 @@ class Users extends ResourceController
         if (empty($name)) $errors['name'] = 'Name is required.';
 
         if (empty($email)) {
-            $errors['email'] = 'Email is required.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Please enter a valid email address.';
+            $errors['email'] = 'Username is required.';
         } else {
-            // Check if email belongs to someone else
+            // Check if username belongs to someone else
             $existing = $db->query("SELECT id FROM users WHERE email = ? AND id != ? LIMIT 1", [$email, $id])->getRow();
             if ($existing) {
-                $errors['email'] = 'This email address is already in use by another user.';
+                $errors['email'] = 'This username is already in use by another user.';
             }
         }
 

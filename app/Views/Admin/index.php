@@ -14,146 +14,186 @@
         }
 
         .main-card {
-            border: 1px solid #dee2e6;
-            border-radius: 0.5rem;
+            border: none;
+            border-radius: 12px;
             background-color: #fff;
             margin-bottom: 20px;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+        }
+
+        .table th {
+            font-weight: 600;
+            background-color: #f8fafc;
+            color: #475569;
         }
     </style>
 </head>
 
 <body>
-    <!-- Navigation Bar -->
-    <?= $this->include('Layout/navbar') ?>
+    <!-- Navigation Bar & Sidebar -->
+    <?= $this->include('Layout/admin_header') ?>
+    <?= $this->include('Layout/admin_sidebar') ?>
 
-    <div class="container my-4">
-        <!-- Header row -->
-        <div class="row mb-4 align-items-center">
-            <div class="col">
-                <h2>Users Management</h2>
-            </div>
-            <!-- Departments are now managed on a dedicated page -->
-        </div>
-
-        <div class="row">
-            <!-- Left Column: Create User Form -->
-            <div class="col-lg-12 col-md-12">
-                <div class="card main-card shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">Create New User</h5>
-                    </div>
-                    <div class="card-body p-3">
-                        <div id="createAlertContainer" class="alert d-none" role="alert"></div>
-
-                        <form id="createUserForm" novalidate>
-                            <div class="mb-3">
-                                <label for="name" class="form-label">Full Name</label>
-                                <input type="text" class="form-control form-control-sm" id="name" name="name" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="email" class="form-label">Email Address</label>
-                                <input type="email" class="form-control form-control-sm" id="email" name="email" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="age" class="form-label">Age</label>
-                                <input type="number" class="form-control form-control-sm" id="age" name="age" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
-                                <input type="password" class="form-control form-control-sm" id="password" name="password" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="role_id" class="form-label">Role</label>
-                                <select class="form-select form-select-sm" id="role_id" name="role_id" required>
-                                    <option value="">Select Role</option>
-                                    <?php foreach ($roles as $role): ?>
-                                        <option value="<?= $role['id'] ?>"><?= $role['name'] ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label for="department_id" class="form-label">Department</label>
-                                <select class="form-select form-select-sm" id="department_id" name="department_id" required>
-                                    <option value="">Select Department</option>
-                                    <?php foreach ($departments as $dept): ?>
-                                        <option value="<?= $dept['id'] ?>"><?= $dept['name'] ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <button type="submit" id="createSubmitBtn" class="btn btn-primary btn-sm w-100 mt-2">
-                                <i class="bi bi-person-plus me-1"></i> Create User
-                            </button>
-                        </form>
-                    </div>
+    <main id="main" class="main">
+        <div class="container my-4">
+            <!-- Header row -->
+            <div class="row mb-4 align-items-center">
+                <div class="col d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0 fw-bold">Users Management</h2>
+                    <button type="button" class="btn btn-primary rounded-3 px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                        <i class="bi bi-person-plus-fill me-2"></i>Add New User
+                    </button>
                 </div>
             </div>
 
-            <!-- Right Column: Users List (DataTable) -->
-            <div class="col-lg-12 col-md-12">
-                <div class="card main-card shadow-sm">
-                    <div class="card-header bg-secondary text-white">
-                        <h5 class="card-title mb-0">Registered Users</h5>
-                    </div>
-                    <div class="card-body p-3">
-                        <div id="generalAlertContainer" class="alert d-none" role="alert"></div>
-
-                        <div class="table-responsive">
-                            <table id="usersTable" class="table table-striped table-bordered w-100" style="font-size: 0.9rem;">
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Department</th>
-                                        <th>Role</th>
-                                        <th style="width: 160px;">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- Populated dynamically via AJAX -->
-                                </tbody>
-                            </table>
+            <div class="row">
+                <!-- Users List (DataTable) -->
+                <div class="col-12">
+                    <div class="card main-card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <h5 class="card-title mb-0 fw-bold text-secondary">Registered Users</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="table-responsive">
+                                <table id="usersTable" class="table table-hover table-striped table-bordered w-100" style="font-size: 0.95rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Department</th>
+                                            <th>Role</th>
+                                            <th style="width: 160px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated dynamically via AJAX -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Dedicated departments page handles department CRUD -->
+    <!-- Modal: Create User -->
+    <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary" id="createUserModalLabel">
+                        <i class="bi bi-person-plus-fill me-2"></i>Create New User
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="createUserForm" novalidate>
+                    <div class="modal-body pt-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="name" name="name" placeholder="Full Name" required>
+                                    <label for="name">Full Name</label>
+                                    <div class="invalid-feedback">Please enter a valid full name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="email" name="email" placeholder="Username" required>
+                                    <label for="email">Username</label>
+                                    <div class="invalid-feedback">Please enter your username.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control rounded-3" id="age" name="age" placeholder="Age" required>
+                                    <label for="age">Age</label>
+                                    <div class="invalid-feedback">Please enter a valid age (positive integer).</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="password" class="form-control rounded-3" id="password" name="password" placeholder="Password" required>
+                                    <label for="password">Password</label>
+                                    <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select rounded-3" id="role_id" name="role_id" required>
+                                        <option value="" selected disabled>Select Role</option>
+                                        <?php foreach ($roles as $role): ?>
+                                            <option value="<?= $role['id'] ?>"><?= $role['name'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <label for="role_id">Role</label>
+                                    <div class="invalid-feedback">Please select a role.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select rounded-3" id="department_id" name="department_id" required>
+                                        <option value="" selected disabled>Select Department</option>
+                                        <?php foreach ($departments as $dept): ?>
+                                            <option value="<?= $dept['id'] ?>"><?= $dept['name'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <label for="department_id">Department</label>
+                                    <div class="invalid-feedback">Please select a department.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="createSubmitBtn" class="btn btn-primary rounded-3 px-4">
+                            <i class="bi bi-person-plus me-1"></i> Create User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal: View User Details -->
     <div class="modal fade" id="viewUserModal" tabindex="-1" aria-labelledby="viewUserModalLabel" aria-hidden="true">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="viewUserModalLabel">User Information Details</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-info" id="viewUserModalLabel">
+                        <i class="bi bi-info-circle-fill me-2"></i>User Information Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <table class="table table-bordered table-striped mb-0">
+                <div class="modal-body pt-3">
+                    <table class="table table-bordered table-striped mb-0 rounded-3 overflow-hidden">
                         <tr>
-                            <th style="width: 35%;">Full Name</th>
-                            <td id="view_name"></td>
+                            <th style="width: 35%;" class="table-light">Full Name</th>
+                            <td id="view_name" class="fw-semibold"></td>
                         </tr>
                         <tr>
-                            <th>Email Address</th>
+                            <th class="table-light">User name</th>
                             <td id="view_email"></td>
                         </tr>
                         <tr>
-                            <th>Age</th>
+                            <th class="table-light">Age</th>
                             <td id="view_age"></td>
                         </tr>
                         <tr>
-                            <th>Role</th>
+                            <th class="table-light">Role</th>
                             <td id="view_role"></td>
                         </tr>
                         <tr>
-                            <th>Departments</th>
+                            <th class="table-light">Departments</th>
                             <td id="view_departments"></td>
                         </tr>
                     </table>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -161,55 +201,76 @@
 
     <!-- Modal: Edit User -->
     <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-warning">
-                    <h5 class="modal-title" id="editUserModalLabel">Edit User Information</h5>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-warning" id="editUserModalLabel">
+                        <i class="bi bi-pencil-square me-2"></i>Edit User Information
+                    </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="editUserForm" novalidate>
-                    <div class="modal-body">
-                        <div id="editAlertContainer" class="alert d-none" role="alert"></div>
+                    <div class="modal-body pt-3">
                         <input type="hidden" id="edit_user_id" name="id">
 
-                        <div class="mb-3">
-                            <label for="edit_name" class="form-label">Full Name</label>
-                            <input type="text" class="form-control" id="edit_name" name="name" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit_email" class="form-label">Email Address</label>
-                            <input type="email" class="form-control" id="edit_email" name="email" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit_age" class="form-label">Age</label>
-                            <input type="number" class="form-control" id="edit_age" name="age" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit_password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="edit_password" name="password" placeholder="Leave blank to keep current password">
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit_role_id" class="form-label">Role</label>
-                            <select class="form-select" id="edit_role_id" name="role_id" required>
-                                <option value="">Select Role</option>
-                                <?php foreach ($roles as $role): ?>
-                                    <option value="<?= $role['id'] ?>"><?= $role['name'] ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="edit_department_id" class="form-label">Department</label>
-                            <select class="form-select" id="edit_department_id" name="department_id" required>
-                                <option value="">Select Department</option>
-                                <?php foreach ($departments as $dept): ?>
-                                    <option value="<?= $dept['id'] ?>"><?= $dept['name'] ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_name" name="name" placeholder="Full Name" required>
+                                    <label for="edit_name">Full Name</label>
+                                    <div class="invalid-feedback">Please enter a valid full name.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control rounded-3" id="edit_email" name="email" placeholder="Username" required>
+                                    <label for="edit_email">Username</label>
+                                    <div class="invalid-feedback">Please enter your username.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control rounded-3" id="edit_age" name="age" placeholder="Age" required>
+                                    <label for="edit_age">Age</label>
+                                    <div class="invalid-feedback">Please enter a valid age (positive integer).</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="password" class="form-control rounded-3" id="edit_password" name="password" placeholder="Leave blank to keep current password">
+                                    <label for="edit_password">Password</label>
+                                    <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select rounded-3" id="edit_role_id" name="role_id" required>
+                                        <option value="" disabled>Select Role</option>
+                                        <?php foreach ($roles as $role): ?>
+                                            <option value="<?= $role['id'] ?>"><?= $role['name'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <label for="edit_role_id">Role</label>
+                                    <div class="invalid-feedback">Please select a role.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select rounded-3" id="edit_department_id" name="department_id" required>
+                                        <option value="" disabled>Select Department</option>
+                                        <?php foreach ($departments as $dept): ?>
+                                            <option value="<?= $dept['id'] ?>"><?= $dept['name'] ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <label for="edit_department_id">Department</label>
+                                    <div class="invalid-feedback">Please select a department.</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" id="editSubmitBtn" class="btn btn-primary">Save Changes</button>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="editSubmitBtn" class="btn btn-warning rounded-3 px-4 text-white">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -217,8 +278,18 @@
     </div>
 
     <!-- Script Operations -->
+    <script src="<?= base_url('assets/js/main.js') ?>"></script>
     <script>
         $(document).ready(function() {
+            // SweetAlert Toast Mixin
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
             // Initialize jQuery DataTable
             var usersTable = $('#usersTable').DataTable({
                 "columnDefs": [{
@@ -286,12 +357,82 @@
             // Initial data load
             loadUsers();
 
+            // Frontend UI Validation Function
+            function validateUserForm(formId) {
+                var isValid = true;
+                var form = $(formId);
+
+                // Reset previous invalid states
+                form.find('.is-invalid').removeClass('is-invalid');
+
+                // Name check
+                var nameInput = form.find('[name="name"]');
+                if ($.trim(nameInput.val()) === '') {
+                    nameInput.addClass('is-invalid');
+                    isValid = false;
+                }
+
+                // Username check
+                var emailInput = form.find('[name="email"]');
+                if ($.trim(emailInput.val()) === '') {
+                    emailInput.addClass('is-invalid');
+                    isValid = false;
+                }
+
+                // Age check
+                var ageInput = form.find('[name="age"]');
+                var ageVal = parseInt(ageInput.val(), 10);
+                if (isNaN(ageVal) || ageVal <= 0) {
+                    ageInput.addClass('is-invalid');
+                    isValid = false;
+                }
+
+                // Password check
+                var passwordInput = form.find('[name="password"]');
+                if (formId === '#createUserForm') {
+                    if ($.trim(passwordInput.val()).length < 6) {
+                        passwordInput.addClass('is-invalid');
+                        isValid = false;
+                    }
+                } else {
+                    var pwdVal = $.trim(passwordInput.val());
+                    if (pwdVal !== '' && pwdVal.length < 6) {
+                        passwordInput.addClass('is-invalid');
+                        isValid = false;
+                    }
+                }
+
+                // Role check
+                var roleInput = form.find('[name="role_id"]');
+                if (roleInput.val() === '' || roleInput.val() === null) {
+                    roleInput.addClass('is-invalid');
+                    isValid = false;
+                }
+
+                // Department check
+                var deptInput = form.find('[name="department_id"]');
+                if (deptInput.val() === '' || deptInput.val() === null) {
+                    deptInput.addClass('is-invalid');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    Toast.fire({
+                        icon: 'error',
+                        title: 'Please correct the highlighted fields.'
+                    });
+                }
+
+                return isValid;
+            }
+
             // 1. CREATE USER AJAX FORM SUBMISSION
             $('#createUserForm').on('submit', function(e) {
                 e.preventDefault();
 
-                var alertContainer = $('#createAlertContainer');
-                alertContainer.addClass('d-none').removeClass('alert-danger alert-success').html('');
+                if (!validateUserForm('#createUserForm')) {
+                    return;
+                }
 
                 var submitBtn = $('#createSubmitBtn');
                 submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span>Creating...');
@@ -305,31 +446,39 @@
                         submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus me-1"></i> Create User');
 
                         if (response.status === 'success') {
-                            alertContainer.addClass('alert-success').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
                             $('#createUserForm')[0].reset();
+                            $('#createUserModal').modal('hide');
                             loadUsers();
-
-                            // Hide alert after 3 seconds
-                            setTimeout(function() {
-                                alertContainer.addClass('d-none');
-                            }, 3000);
                         } else if (response.status === 'validation_error') {
-                            var errorHtml = '<ul class="mb-0 ps-3">';
+                            var errorHtml = '<ul class="text-start mb-0 ps-3">';
                             $.each(response.errors, function(key, val) {
                                 errorHtml += '<li>' + val + '</li>';
                             });
                             errorHtml += '</ul>';
-                            alertContainer.addClass('alert-danger').removeClass('d-none').html(errorHtml);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                html: errorHtml
+                            });
                         }
                     },
                     error: function() {
                         submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus me-1"></i> Create User');
-                        alertContainer.addClass('alert-danger').removeClass('d-none').text('An unexpected error occurred. Please try again.');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An unexpected error occurred. Please try again.'
+                        });
                     }
                 });
             });
-
-            // Add Department is managed in its dedicated page
 
             // 3. EYE ICON CLICK - VIEW DETAILS
             $('#usersTable').on('click', '.view-btn', function() {
@@ -348,8 +497,8 @@
             $('#usersTable').on('click', '.edit-btn', function() {
                 var btn = $(this);
 
-                // Clear any previous edit alerts and passwords
-                $('#editAlertContainer').addClass('d-none').html('');
+                // Clear previous validation states and password
+                $('#editUserForm').find('.is-invalid').removeClass('is-invalid');
                 $('#edit_password').val('');
 
                 // Fill simple text/number details
@@ -372,9 +521,9 @@
             $('#editUserForm').on('submit', function(e) {
                 e.preventDefault();
 
-                var userId = $('#edit_user_id').val();
-                var alertContainer = $('#editAlertContainer');
-                alertContainer.addClass('d-none').removeClass('alert-danger alert-success').html('');
+                if (!validateUserForm('#editUserForm')) {
+                    return;
+                }
 
                 var submitBtn = $('#editSubmitBtn');
                 submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span>Saving...');
@@ -388,26 +537,35 @@
                         submitBtn.prop('disabled', false).text('Save Changes');
 
                         if (response.status === 'success') {
-                            alertContainer.addClass('alert-success').removeClass('d-none').text(response.message);
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Updated!',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
                             loadUsers();
-
-                            // Close modal after 1.2 seconds
-                            setTimeout(function() {
-                                $('#editUserModal').modal('hide');
-                                alertContainer.addClass('d-none');
-                            }, 1200);
+                            $('#editUserModal').modal('hide');
                         } else if (response.status === 'validation_error') {
-                            var errorHtml = '<ul class="mb-0 ps-3">';
+                            var errorHtml = '<ul class="text-start mb-0 ps-3">';
                             $.each(response.errors, function(key, val) {
                                 errorHtml += '<li>' + val + '</li>';
                             });
                             errorHtml += '</ul>';
-                            alertContainer.addClass('alert-danger').removeClass('d-none').html(errorHtml);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                html: errorHtml
+                            });
                         }
                     },
                     error: function() {
                         submitBtn.prop('disabled', false).text('Save Changes');
-                        alertContainer.addClass('alert-danger').removeClass('d-none').text('Failed to update user. Please try again.');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Failed to update user. Please try again.'
+                        });
                     }
                 });
             });
@@ -415,35 +573,58 @@
             // 6. DELETE USER CLICK EVENT
             $('#usersTable').on('click', '.delete-btn', function() {
                 var userId = $(this).data('id');
-                var generalAlert = $('#generalAlertContainer');
-                generalAlert.addClass('d-none').removeClass('alert-danger alert-success').text('');
 
-                if (confirm("Are you sure you want to delete this user?")) {
-                    $.ajax({
-                        url: '<?= base_url('user_delete') ?>',
-                        type: 'POST',
-                        data: {
-                            id: userId
-                        },
-                        dataType: 'json',
-                        success: function(response) {
-                            if (response.status === 'success') {
-                                generalAlert.addClass('alert-success').removeClass('d-none').text(response.message);
-                                loadUsers();
-
-                                // Hide alert after 3 seconds
-                                setTimeout(function() {
-                                    generalAlert.addClass('d-none');
-                                }, 3000);
-                            } else {
-                                generalAlert.addClass('alert-danger').removeClass('d-none').text(response.message);
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You want to delete this user?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '<?= base_url('user_delete') ?>',
+                            type: 'POST',
+                            data: {
+                                id: userId
+                            },
+                            dataType: 'json',
+                            success: function(response) {
+                                if (response.status === 'success') {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Deleted!',
+                                        text: response.message,
+                                        timer: 2000,
+                                        showConfirmButton: false
+                                    });
+                                    loadUsers();
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: response.message
+                                    });
+                                }
+                            },
+                            error: function() {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Failed to delete user. Please try again.'
+                                });
                             }
-                        },
-                        error: function() {
-                            generalAlert.addClass('alert-danger').removeClass('d-none').text('Failed to delete user. Please try again.');
-                        }
-                    });
-                }
+                        });
+                    }
+                });
+            });
+
+            // Clear creation form invalid states when modal closes
+            $('#createUserModal').on('hidden.bs.modal', function() {
+                $('#createUserForm').find('.is-invalid').removeClass('is-invalid');
+                $('#createUserForm')[0].reset();
             });
         });
     </script>
