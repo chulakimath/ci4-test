@@ -1,6 +1,9 @@
 <?php
 
 use CodeIgniter\Router\RouteCollection;
+use App\Controllers\Api\AuthController;
+use App\Controllers\Api\AdminController;
+use App\Controllers\Api\UserController;
 
 /** @var RouteCollection $routes */
 $routes->get("/", "Auth::index");
@@ -49,3 +52,20 @@ $routes->get("/hosipital_visitors_list", "HosipitalVisitors::hosipitalVisitorsLi
 $routes->post("/hosipital_visitors_create", "HosipitalVisitors::createHosipitalVisitors");
 $routes->post("/hosipital_visitors_update", "HosipitalVisitors::updateHosipitalVisitors");
 $routes->post("/hosipital_visitors_delete", "HosipitalVisitors::deleteHosipitalVisitors");
+
+
+// APIs for mobile app
+$routes->group("api", function ($routes) {
+    $routes->post("login", [AuthController::class, "login"]);
+});
+$routes->group('api', ['filter' => 'jwt'], function ($routes) {
+    // $routes->post('logout', [AuthController::class, 'logout']);
+    $routes->get('me', [AuthController::class, 'profile']);
+    $routes->get('admin/dashboard', [AdminController::class, 'dashboard']);
+    $routes->get('departmentsList', [AdminController::class, 'departmentsList']);
+    $routes->post('create_department', [AdminController::class, 'createDepartment']);
+    $routes->post('update_department', [AdminController::class, 'updateDepartment']);
+    $routes->post('delete_department', [AdminController::class, 'deleteDepartment']);
+
+    $routes->get('users_list', [UserController::class, 'usersList']);
+});
