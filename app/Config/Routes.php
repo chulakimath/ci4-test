@@ -1,5 +1,6 @@
 <?php
 
+use App\Controllers\Admin;
 use CodeIgniter\Router\RouteCollection;
 use App\Controllers\Api\AuthController;
 use App\Controllers\Api\AdminController;
@@ -68,4 +69,7 @@ $routes->group('api', ['filter' => 'jwt'], function ($routes) {
     $routes->post('delete_department', [AdminController::class, 'deleteDepartment']);
 
     $routes->get('users_list', [UserController::class, 'usersList']);
+    $routes->post('create_user', [Admin::class, 'createUser']);
+    $routes->post('update_user', [Admin::class, 'updateUser']);
+    $routes->post('delete_user', [Admin::class, 'deleteUser']);
 });
